@@ -1,43 +1,38 @@
 # Security and privacy overview
 
-[Back to overview](../README.md)
+[Overview](../README.md)
 
-This is a high-level summary of implemented controls and verification. It is not a security certification, a complete threat model or a guarantee that the application cannot be compromised.
+This summarizes implemented boundaries and historical verification. It is not a certification, complete threat model or guarantee against compromise.
 
-## Implemented application boundaries
+## Implemented controls
 
 | Area | Approach |
 |---|---|
-| Authentication | Password hashing, validated expiring access tokens and authenticated application operations. |
-| Authorization | Owner-scoped project, voice, configuration, job and result access; negative cross-user tests. |
-| Original uploads | Exactly one accepted video per project, actual-content probing, size/duration/dimension checks, generated names and concurrency protection. |
-| Voice uploads | Consent attestation, reference transcript, audio validation/preparation and owner-scoped reference storage. |
-| Images and render settings | Validated image content and bounded presentation settings; user values are not raw shell commands. |
-| Media/results | Private storage and authenticated preview/download rather than publicly exposed recordings. |
-| Worker communication | Protected service communication and guarded status/recovery operations. Browser users cannot forge worker completion. |
-| Abuse controls | Upload/resource limits, project/voice/job quotas, request limiting and bounded expensive-work admission. |
-| Error handling | Sanitized public errors; operational diagnostics avoid credentials and unnecessary private content. |
+| Authentication | Hashed passwords, validated expiring access tokens and authenticated operations. |
+| Ownership | Owner-scoped project, voice, configuration, job and result access; negative cross-user tests. |
+| Uploads | Complete multipart checks, one original per project, generated filenames, actual media validation and resource limits. |
+| Custom voices | Permission attestation, audio preparation/validation and private references/previews. |
+| Results | Authorized preview/download rather than public recording links. |
+| Worker boundary | Protected service communication and guarded status/recovery handling. |
+| Abuse controls | Quotas, request limiting and bounded expensive-work admission. |
+| Errors | Fixed public diagnostics; private provider output and credentials are not returned to users. |
 
-Model identifiers and serialized-model inputs come from trusted server configuration or installed mappings, not arbitrary browser inputs. Custom reference audio is media conditioning, not an uploaded model checkpoint.
+User input cannot select an arbitrary model repository, checkpoint or serialized model configuration in the reviewed path. This does not authenticate the model supply chain or prove every native operation safe.
 
-## Custom voice privacy
+## Current versus historical security status
 
-Reference recordings can identify a speaker and are treated as sensitive user data. References are not listed as public downloads, exposed as raw filesystem paths or copied into this showcase.
+Dependency and application reviews were performed in the private project. The earlier time-limited private-beta risk acceptance expired on **23 November 2026**. As of this portfolio update, it must not be read as current security clearance. This task did not renew the acceptance, upgrade the stack or perform a fresh broad audit.
 
-Consent is user attestation, not independent verification. Private-beta retention/deletion still has manual operational requirements; fully automated account/reference erasure is not claimed. Backups and retained recovery state must be included in privacy-request handling.
+Before any future release, the dependency/security decision and operational controls would need current validation. The original hosted deployment is no longer being pursued; the potential local-first edition has no implemented security model yet.
 
-## Dependency and repository review
+## Voice and media privacy
 
-The project has undergone dependency triage, security regression testing and repository/release-input privacy checks. Incompatible inference dependencies have a documented, time-limited **private-beta risk acceptance**, supported by restricted model-loading inputs and trusted-asset assumptions.
+References and user media are sensitive, owner-scoped artifacts. Consent is attestation, not independent identity/legal verification. Some retention/deletion handling remains manual; fully automated erasure and compliance guarantees are not claimed.
 
-Those dependencies are not represented as patched or risk-free. Compromised trusted model assets or operators remain a supply-chain risk. Upgrade/review obligations remain; private-beta acceptance does not automatically extend to public access.
+Only previously approved, visibly labeled UI fixtures are included in the showcase. No private recording, model, prompt, environment file, sensitive log or production deployment configuration is included. Selected samples are separately adapted and scoped; see [sample provenance](../code-samples/README.md#provenance-and-license).
 
-Secrets, production source, logs, media, custom references, prompts and model assets are excluded from this repository. A scan reduces accidental disclosure risk; it does not prove that every possible historical secret has been detected.
+## Deployment controls are not deployed evidence
 
-## Deployment is a separate layer
+Prepared deployment requirements included HTTPS, private database/worker services, controlled administrative access, secret provisioning, persistence and backups. Cloudflare-based Thailand/Myanmar filtering and origin protection were intended edge controls, not features already operated publicly. Geofencing would not prevent VPN use or replace ownership checks.
 
-Planned server controls include HTTPS, restricted administrative access, private database/worker services, protected origin access, production secret provisioning, persistent storage, backups and monitoring.
-
-Cloudflare-based Thailand/Myanmar access restriction and origin protection are deployment requirements, **not already-deployed controls**. Country filtering does not prevent VPN/proxy use or replace application authorization.
-
-The local application-security decision is cleared for an invited private beta subject to its risk acceptance. Final image/server acceptance, operational contact details and fresh deployed browser acceptance remain pending. No public production launch is claimed.
+No public launch, independent security certification or production-scale abuse test is claimed. Exact internal routes, tokens, operational identifiers and deployment settings are intentionally omitted.

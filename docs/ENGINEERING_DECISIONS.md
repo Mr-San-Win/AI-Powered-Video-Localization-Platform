@@ -1,67 +1,65 @@
-# Engineering decisions
+# Engineering decisions and tradeoffs
 
-[Back to overview](../README.md)
+[Overview](../README.md)
 
-## Java control plane, Python inference worker
+## Transactional control plane, specialized worker
 
-**Choice:** keep authentication, relational domain state and orchestration in Spring Boot; run AI/media execution in Python.
+**Decision:** use Spring Boot/PostgreSQL for user-owned domain state and Python for AI/media execution.
 
-**Why:** Java provides a strong transactional API/domain foundation. Python is the native environment for the selected ML/audio libraries. The boundary keeps resource-heavy execution separate from user-facing HTTP responsibilities.
+**Reason:** ownership, job transitions and concurrent upload/process requests need a transactional boundary. Python provides the selected native inference libraries.
 
-**Tradeoff:** service authentication, status delivery, failure handling and compatibility must be designed explicitly.
+**Cost:** a service boundary requires protected communication, safe status updates and recovery semantics. The showcase samples demonstrate isolated principles; they are not a replacement for the application.
 
-## Asynchronous long-running jobs
+## Jobs instead of long HTTP requests
 
-**Choice:** processing is a persisted job rather than a synchronous upload request.
+**Decision:** persist long-running work and expose status separately.
 
-**Why:** inference can take much longer than an ordinary web request. Users need progress, safe errors and the ability to return later.
+**Reason:** inference can exceed normal request timeouts. The user can return to a project without the browser owning computation.
 
-**Tradeoff:** job state must remain meaningful across worker failures; a browser polling successfully does not prove that inference is still alive.
+**Limit:** some worker interruptions remain support-driven. Health checks alone do not prove a job is active or safely resumable.
 
-## Checkpoint-based recovery
+## Reuse compatible work
 
-**Choice:** persist completed unit work and validate its compatibility before reuse.
+**Decision:** save completed stage/unit artifacts and validate compatibility before reuse.
 
-**Why:** a later provider failure should not automatically discard expensive speech generation.
+**Reason:** a late provider failure should not discard earlier expensive speech generation.
 
-**Tradeoff:** retained artifacts consume storage, partial operations require clear completion status, and changed inputs must invalidate dependent work. Current recovery still assumes retained compatible workspace; distributed hydration is not implemented.
+**Cost:** checkpoints consume storage; corrupted or changed inputs require invalidation. Shared filenames are not proof of compatibility, and owner boundaries must survive reuse.
 
-## Measured synchronization over optimistic estimates
+## Use measured timing
 
-**Choice:** use timing-aware localization and advisory estimation before TTS, then measured audio for the authoritative fit decision.
+**Decision:** provide initial localization with a duration target, use a conservative advisory estimator, then make final fit decisions from generated audio.
 
-**Why:** speech duration is not deterministic from text length. Repeating correction after a measured result already fits wastes provider and inference work.
+**Reason:** text length does not predict exact audio duration. A measured fitting correction should not trigger another correction.
 
-**Tradeoff:** estimation cannot guarantee a fit or replace final timing validation. Factual fidelity remains more important than making text shorter.
+**Limit:** timing pressure must not remove important source facts. Estimates cannot replace final audio checks or human review.
 
-## Private custom voices
+## Authorized voices are sensitive data
 
-**Choice:** reuse reference-conditioned voice profiles through the same selection abstraction as built-ins.
+**Decision:** private, owner-scoped reusable reference profiles with explicit permission attestation.
 
-**Why:** this enables reusable authorized narration without a separate training product. Owner-scoped storage and explicit consent are central requirements.
+**Reason:** custom narration is useful, but the reference may identify a person.
 
-**Tradeoff:** consent is attestation, references are sensitive, preview inference is expensive, and deletion/revocation must account for retained artifacts and backups.
+**Limit:** attestation is not identity verification. Retention, revocation and backups introduce operational responsibilities; automated erasure is not claimed.
 
-## Cost-aware deployment preparation
+## Inference resources and deployment economics
 
-**Choice:** measure control-plane and inference requirements separately before choosing hosting.
+**Current product decision:** commercial cloud deployment was deferred because measured inference requirements and GPU infrastructure costs made the original hosted business model economically impractical. The core processing application had already completed real video-processing runs.
 
-**Why:** ordinary web traffic and model inference have different memory, latency and utilization characteristics.
+Recorded development evidence showed expensive CPU execution and limited local GPU headroom. A model-load-only check on the roughly 6 GB development GPU left about 90 MiB free; synthesis was not approved on that GPU. This supports caution about capacity, not a cloud price quote or production throughput calculation.
 
-**Tradeoff:** separate GPU execution may help future economics, but remote/distributed execution is not described as currently deployed. No unmeasured cost or performance claim is used to select infrastructure.
+A real custom-voice pipeline run demonstrated completed localization and video generation, but its runtime is not directly comparable to an isolated TTS benchmark. Model load, inference, provider retries and interruption downtime need separate accounting. No measured production cost per video minute or successful larger-GPU benchmark is claimed.
 
-## Security versus inference-library compatibility
+A **local-first, self-hosted open-source edition is being considered, not implemented**. Hardware requirements, packaging, provider/privacy behavior and which code could be released remain design questions. The existing external localization dependency means this is not already an offline product.
 
-**Choice:** apply compatible security patches, inspect actual model-loading input boundaries, and document time-limited private-beta risk acceptance where immediate coordinated upgrades are not validated.
+## Security versus dependency compatibility
 
-**Why:** blindly replacing tightly coupled ML dependencies can break execution or alter output. Conversely, an incompatible upgrade is not a reason to ignore an advisory.
+Compatible security patches were applied and actual model-loading input boundaries reviewed instead of blindly replacing tightly coupled inference dependencies. Restricted user inputs do not eliminate model supply-chain or native-library risk.
 
-**Tradeoff:** trusted model supply-chain risk remains. Restricted inputs, review triggers and upgrade obligations are compensating controls, not a permanent substitute for patched dependencies.
+A historical private-beta dependency-risk acceptance expired on **23 November 2026**. It is not current clearance or a public-beta waiver. No dependency upgrade, renewed acceptance or security certification is claimed by this documentation refresh.
 
-## Evidence before claims
+## Engineering ownership and evidence
 
-**Choice:** distinguish mocked tests, live control-plane checks, deterministic media replay, real inference E2E and human review.
+Development was AI-assisted. Engineering ownership includes selecting requirements/tradeoffs, inspecting results, directing implementation, testing behavior and documenting limitations.
 
-**Why:** each answers a different question. A job reaching completed does not prove readable subtitles or acceptable voice quality.
-
-**Tradeoff:** release status is intentionally qualified while final hardware-dependent acceptance is pending. Implementation has been AI-assisted; ownership includes inspecting results and documenting limitations.
+Mock tests, live control-plane checks, deterministic media replay, real inference and human review answer different questions. They are intentionally not presented as equivalent.

@@ -1,64 +1,57 @@
 # Testing and reliability
 
-[Back to overview](../README.md)
+[Overview](../README.md)
 
-Evidence below is summarized from the private project's current engineering and acceptance records, reviewed for this showcase on **31 October 2026**. No tests or AI inference were rerun to publish these documents. Raw logs, recordings, identifiers and verification exports remain private.
+This separates historical private-product evidence from the independently runnable showcase examples. The private application's broad suites and AI pipeline were **not rerun** for this update. Raw reports and media remain private.
 
-## Recorded automated evidence
+## Historical private-project runs
 
-These are **separate recorded runs**, not one cumulative count. Several suites overlap. They are not code-coverage percentages, production load results or final baked-release certification.
-
-| Recorded suite | Passing tests | Scope |
+| Category | Recorded passing count | What it establishes |
 |---|---:|---|
-| Java backend security/HTTP regression | 156 | Authentication, ownership, uploads, media/storage boundaries, job/worker HTTP behavior and public page handling; isolated database fixtures. |
-| Python 3.12 worker security/recovery regression | 124 | Storage, custom voices, render settings, recovery, capacity and per-unit checkpoint behavior using mocks/offline fixtures. |
-| Focused model-boundary and related adapter regression | 58 | Includes 16 new boundary cases plus existing transcription/TTS/custom-voice tests; no model inference. Overlaps other worker evidence. |
-| Frontend tests | 42 | Authentication/API integration, upload order, voice/style/consent binding, visual settings, safe errors and policy pages. |
-| Release contracts | 12 | Build inputs, locking and permitted dependency changes; not an accepted image build. |
-| Deployment configuration contracts | 10 | Configuration invariants; not proof of actual server deployment. |
+| Full Java regression after recovery extensions | 337 | Complete backend suite with lifecycle, ownership, fencing and recovery coverage, using a disposable migrated database. |
+| Full Python 3.12 worker regression after recovery extensions | 607 | Complete current-source worker suite at that recorded checkpoint; network disabled and no model/credential mounts. |
+| Java security/HTTP regression | 156 | Tested authentication, ownership, upload/storage boundaries and job/worker contracts with isolated database fixtures. |
+| Python 3.12 worker regression | 124 | Mock/offline security, voice, storage, rendering, recovery, capacity and checkpoint behavior. |
+| Focused worker/model-boundary regression | 58 | Includes 16 boundary cases and related adapters; overlaps other worker tests. |
+| Frontend tests | 42 | API/auth flow, upload order, consent/voice/style binding, visual settings, safe errors and policy pages. |
+| Release contracts | 12 | Source/build/dependency invariants, not final baked-image acceptance. |
+| Deployment contracts | 10 | Configuration checks, not proof of deployment. |
 
-Additional recorded checks include fixture-based database/media backup and restoration, worker restart persistence, compatibility matches/misses and private build-context exclusion tests. These are scoped checks, not claims that production disaster recovery has been operated.
+**Do not sum these counts:** runs overlap and were recorded at different checkpoints. They are not coverage percentages, a current release certification or production load evidence.
 
-## What the tests establish
+## Integration and recovery checks
 
-- Unauthenticated and cross-user resource access is rejected on tested routes.
-- Missing, repeated, unexpected, empty, corrupt and oversized media inputs fail safely within tested contracts.
-- Duplicate/concurrent state-changing requests cannot simply attach multiple originals or dispatch duplicate supported retries.
-- Authenticated callbacks and attempt fencing prevent stale completion from overwriting a newer attempt.
-- Compatible completed unit artifacts are reused; missing/corrupt/incompatible work is not trusted.
-- Transient localization/shortening failures are distinct from permanent failures.
-- Public errors avoid low-level provider, storage and credential details.
-- Frontend voice, style, consent and render configuration reach the intended backend contract.
+Recorded local browser/control-plane checks used the real frontend/backend for invited accounts, owner-scoped voice creation/selection, upload validation and visual configuration without inference.
 
-A mock proves application control flow, not provider availability, model numerical behavior or subjective output quality.
+Separate fixtures exercised retry classification, duplicate/stale updates, compatible checkpoint reuse and missing/incompatible artifact rejection. Worker-restart checks preserved fixture artifacts; database/media backup/restore checks used disposable data, including a later V11 round trip of five tables and nine checksum-verified fixture files. Three offline bundle tests covered restore safety and integrity. These were local recovery and data-integrity checks; automatic host failover and production disaster recovery were outside their scope.
 
-## Browser and deterministic media evidence
+## Actual video-processing acceptance
 
-Live local control-plane checks exercised real frontend/backend account, owner voice, upload and configuration paths without AI. Current visual-setting checks include subtitle settings, watermark upload, blur configuration and cross-user rejection.
+A real custom-narrator run completed transcription, Burmese localization, authorized custom-voice synthesis, synchronization, composition and final rendering. The resulting **6.9-second, 480 × 480, 30 fps H.264/AAC MP4** passed audio/video decoding and stream verification through the actual provider/TTS/media path. That run included recovery and predates later UI/security/release work.
 
-Separate deterministic rendering checks used retained compatible media to inspect Burmese glyphs, subtitle visibility, watermark and blur while preserving audio. This is not a fresh combined custom-voice browser-to-render inference run.
+Decoding, streams and representative subtitle visibility were checked. Separate deterministic rendering checks inspected subtitle styling, watermark and blur using saved compatible artifacts.
 
-Large-result streaming/range tests used deterministic data and integrity checks. Physical-device/browser support and an actual deployed server still require acceptance; universal mobile compatibility is not claimed.
+This is not a claim that the latest frozen website passed one fresh full browser-to-render inference run with every setting. Final release-image/server acceptance remained incomplete; commercial hosting was subsequently deferred on infrastructure economics grounds.
 
-## Real completed video evidence
+## Public assets versus acceptance
 
-An earlier real custom-narrator acceptance run produced a short final MP4 using the actual localization, custom-voice TTS and media path. The recorded result was approximately **6.9 seconds**, **480 × 480**, **30 fps**, **H.264/AAC**. Decoding and representative subtitle visibility were checked.
+The [screenshots and GIF](../assets/README.md) are approved UI fixtures. Their progress/completed states are examples and the result has a media placeholder. They do not contain or prove a new inference run.
 
-That run included recovery and predates some later UI/security/release work. It is evidence that the core real pipeline completed—not a claim that the latest frozen website has passed a fresh full E2E or that every visual setting was used in that run.
+Human listening and visual review remain separate from job completion and decoding. Naturalness, pronunciation, translation fidelity and custom-voice similarity are not established by these counts.
 
-No private test video, voice reference, output file or screenshots from that run are published here. The public assets are separately captured, labeled UI fixtures and a still-image slideshow; they are not new E2E or model-quality evidence.
+## Independently runnable public samples
 
-## Human acceptance is separate
+The [sample runner](../code-samples/run_checks.py) compiles the adapted Java components and runs standard-library Python tests only. Its result is scoped to those adaptations. It does not exercise Spring Boot, PostgreSQL, the private worker, model behavior, authorization integration or deployment.
 
-Technical decoding, stream checks, subtitle-frame inspection and successful job state do not establish Burmese naturalness, translation fidelity, narrator consistency or custom-voice similarity. Human listening and visual review remain separate acceptance decisions.
+The sample README records the exact environment and results after the focused run. No private suites or expensive AI work are needed.
 
-## Current limits and remaining gates
+## Known limits
 
-- Final pinned release images have not been accepted.
-- A fresh current-version full browser/inference acceptance run remains hardware-blocked.
-- Actual server HTTPS, origin protection, persistent storage, backup restore and service isolation remain deployment gates.
-- Retained workspace is required for recovery; automatic distributed failover is not implemented.
-- Stranded processing may require operator handling; passing restart persistence checks does not prove automatic resume.
-- No public-user scale, sustained load, production uptime or production cost claim is made.
+- No public-user scale, sustained load, production uptime or measured production cost claim.
+- Existing recovery needs retained compatible workspace; distributed leases/hydration are not implemented.
+- Interrupted work can require operator handling.
+- Final immutable release images and fresh current-version server E2E were not accepted.
+- Historical dependency-risk acceptance has expired; this is not current security clearance.
+- The possible local-first edition has no implementation/test evidence.
 
-The next active gate is final release-image build and acceptance on adequate hardware. This repository reports completed evidence and remaining work without turning planned checks into completed ones.
+The evidence distinguishes completed application engineering from the separate requirements of a deployed release.

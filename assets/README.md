@@ -2,7 +2,7 @@
 
 [Back to overview](../README.md)
 
-Captured31October2026 from the current frozen HTML/CSS frontend in an isolated headless browser. These are newly rendered screenshots, not copied private verification exports.
+Captured 31 October 2026 from the current frozen HTML/CSS frontend in an isolated headless browser. These are newly rendered screenshots, not copied private verification exports.
 
 ## What the images represent
 

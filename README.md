@@ -1,111 +1,136 @@
 # Burmese Video Localization Platform
 
-**Burmese narration. Custom voices. Recoverable video processing.**
+**AI-powered video localization, custom voice synthesis, and recoverable media processing.**
 
-A full-stack AI video localization platform that turns narrated English videos into Burmese speech, subtitles and a composed MP4. **Java Spring Boot** coordinates secure, asynchronous jobs; **Python** handles AI inference and media processing. Owner-scoped access, bounded retries and checkpoint recovery support reliable long-running workflows.
+A full-stack application that converts English-narrated videos into Burmese through transcription, language localization, voice synthesis, synchronization, subtitles and final video rendering.
 
-**[Architecture](docs/ARCHITECTURE.md) · [Engineering decisions](docs/ENGINEERING_DECISIONS.md) · [Code samples](code-samples/README.md) · [Testing](docs/TESTING_AND_RELIABILITY.md)**
+**Java Spring Boot, PostgreSQL and a dedicated Python AI worker** combine transactional backend services with asynchronous inference, secure resource ownership and checkpoint-based recovery. The core pipeline has successfully generated Burmese-narrated videos, including authorized custom voice narration.
 
-> **Portfolio showcase · Private product source**  
-> An implemented application presented through architecture, selected code samples and approved screenshots. Production source remains private. [Project status](#project-status) summarizes validation and future direction.
+This showcase contains architecture documentation, selected implementation examples, verification evidence and approved application screenshots. The complete product source remains private.
 
-![Burmese Video Localization Platform frontend with labeled demonstration data](assets/home.png)
+**[Architecture](docs/ARCHITECTURE.md) · [Pipeline](docs/PROCESSING_PIPELINE.md) · [Code samples](code-samples/README.md) · [Testing](docs/TESTING_AND_RELIABILITY.md)**
 
-[Dashboard](assets/dashboard.png) · [Project configuration](assets/configuration.png) · [Custom voices](assets/custom-voice.png) · [Progress](assets/progress.png) · [Result screen](assets/result.png) · [UI walkthrough](assets/ui-walkthrough.gif)
+## Application preview
 
-*Actual application screens rendered with approved demonstration data. Progress/completion states are UI fixtures, and the result contains a media placeholder. The walkthrough is a slideshow. Real processing evidence is documented separately under [Testing and reliability](#testing-and-reliability).*
+![Application dashboard and narrator selection, rendered with demonstration data](assets/dashboard.png)
 
-## Why I built it
+[Home](assets/home.png) · [Project setup and composition settings](assets/configuration.png) · [Custom voices](assets/custom-voice.png) · [Processing progress](assets/progress.png) · [Result interface](assets/result.png) · [Walkthrough](assets/ui-walkthrough.gif)
 
-To make narrated content more accessible to Burmese-speaking audiences while tackling the engineering behind a real AI product: private media, long-running jobs, expensive inference and failures that should not erase completed work.
+<details>
+<summary>Explore custom voice and result screens</summary>
 
-## Engineering highlights
+![Custom voice form without private recordings or transcripts](assets/custom-voice.png)
 
-- **Java + Python service boundaries:** transactional APIs and ownership checks stay separate from Python-native ML/media execution.
-- **Recoverable processing:** eligible same-job retries and per-unit checkpoints preserve compatible completed work.
-- **Compatibility before reuse:** execution fingerprints distinguish reusable artifacts from stale or incompatible outputs.
-- **Timing-aware narration:** duration guidance informs localization; measured audio remains authoritative for synchronization.
-- **Private media by design:** owner-scoped projects, protected results, consent-based custom voices and validated uploads.
+![Result interface with an explicitly labeled media placeholder](assets/result.png)
+
+</details>
+
+*Actual frontend screens rendered with approved demonstration data; progress/completion states are UI fixtures and the result uses a media placeholder. The walkthrough is a screenshot slideshow. Real processing evidence is documented separately under [Testing and reliability](#testing-and-reliability).*
 
 ## Implemented capabilities
 
-| Area | What the product supports |
+| Area | Functionality |
 |---|---|
-| Projects and uploads | Authenticated accounts, owner-scoped projects, exactly one original video |
-| Narration | Three built-in voices; authorized custom voice creation, consent, preview and selection |
-| Localization | Burmese localization, narration planning, speech generation and measured synchronization |
-| Video composition | Subtitle font, size, color and position; watermark, blur and background-audio handling |
-| Job lifecycle | Asynchronous progress, bounded provider retries, checkpoint recovery and protected preview/download |
+| Video localization | Timed transcription, contextual Burmese localization, narration planning and speech synchronization |
+| Voice narration | Three built-in profiles; private authorized custom voices with consent, validation, preview and selection |
+| Video composition | Burmese subtitles with font, size, color and position controls; watermark, blur and background-audio mixing |
+| Backend services | Authenticated accounts, project management, exactly-one-video uploads and protected preview/download |
+| Processing reliability | Asynchronous progress, bounded provider retries, supported same-job recovery and per-unit artifact reuse |
+| Security and privacy | Ownership checks, validated media, request/resource limits and protected worker communication |
 
-## Architecture
+## Engineering highlights
+
+- **Transactional control plane:** job state, ownership and concurrent requests are managed separately from long-running inference.
+- **Recoverable expensive work:** durable checkpoints and compatibility fingerprints preserve valid completed units instead of repeating inference after supported failures.
+- **Bounded failure handling:** transient provider failures are classified for retry; stale attempt updates are fenced and public errors stay sanitized.
+- **Duration-aware narration:** localization receives playback guidance, while actual generated audio determines fit and whether another correction is necessary.
+- **Defensive media boundaries:** complete multipart validation, one-original enforcement and owner-scoped voice references protect shared processing resources.
+
+## System architecture
 
 ```mermaid
 flowchart TD
-    UI["Browser · HTML / CSS / JavaScript"] --> API["Java Spring Boot · Control plane"]
-    API <--> DB[(PostgreSQL)]
-    API --> Worker["Python FastAPI · AI / media worker"]
-    Worker --> AI["WhisperX · Gemini · VoxCPM"]
-    Worker --> Media["FFmpeg / ffprobe"]
-    API <--> Storage[(Private media and artifacts)]
+    Browser["Browser · HTML / CSS / JavaScript"] --> API["Spring Boot · Application and job control"]
+    API <--> DB[("PostgreSQL · Domain state")]
+    API -->|Dispatch| Worker["FastAPI · AI and media execution"]
+    Worker -.->|Status updates| API
+    API <--> Storage[("Private media and artifacts")]
     Worker <--> Storage
+    Worker --> Models["WhisperX / VoxCPM · Local inference"]
+    Worker --> Provider["Gemini · External localization provider"]
+    Worker --> Media["FFmpeg / ffprobe · Media processing"]
 ```
 
-**Spring Boot** owns authentication, authorization, projects, persistence, quotas and job orchestration. **Python** runs the ML/audio/video tooling without forcing those dependencies into the Java application.
+**Java** handles authentication, authorization, persistence, quotas, REST contracts and transactional job orchestration. **Python** handles inference and media processing through its native model/tooling ecosystem. The worker boundary keeps lengthy computation outside ordinary API request lifetimes.
 
-| Layer | Stack |
+| Layer | Technology and responsibility |
 |---|---|
-| Web and API | HTML / CSS / JavaScript · Java 21 · Spring Boot 4.1.1 · Maven |
-| Data | PostgreSQL · Flyway |
-| AI and media | Python 3.12 · FastAPI · WhisperX · Gemini · VoxCPM · FFmpeg |
-| Packaging | Docker · Docker Compose |
+| Frontend | HTML, CSS, JavaScript — project setup, configuration and progress |
+| Application | Java 21, Spring Boot 4.1.1, Maven — APIs and domain rules |
+| Persistence | PostgreSQL, Flyway — metadata and schema migrations |
+| Worker | Python 3.12, FastAPI — asynchronous processing coordination |
+| AI | WhisperX — transcription; Gemini — localization; VoxCPM — speech synthesis |
+| Media and packaging | FFmpeg / ffprobe — processing; Docker / Compose — service packaging |
 
-**Processing:** Upload → extraction → transcription → localization → narration planning → TTS → synchronization → subtitle/media composition → MP4.
+[Architecture and service boundaries](docs/ARCHITECTURE.md)
 
-[Service boundaries](docs/ARCHITECTURE.md) · [Pipeline and recovery](docs/PROCESSING_PIPELINE.md)
+## Processing pipeline
+
+**Upload → audio extraction → transcription → Burmese localization → narration planning → voice synthesis → synchronization → subtitle/media composition → final MP4**
+
+Stage and unit checkpoints protect completed work. Recovery verifies compatible inputs and artifact integrity before reuse; measured audio remains the final timing authority. [Pipeline and recovery](docs/PROCESSING_PIPELINE.md).
 
 ## Selected code samples
 
-Four focused **adapted, sanitized examples** with standalone tests. They demonstrate engineering decisions without publishing the production pipeline.
+Four focused **adapted, sanitized examples**, with standalone tests and documented production boundaries:
 
-| Sample | Engineering focus |
+| Sample | Problem demonstrated |
 |---|---|
-| [Java upload contract](code-samples/java/UploadContract.java) | Complete multipart validation before side effects |
-| [Java job progress](code-samples/java/JobProgress.java) | Monotonic progress, completion guards and terminal idempotency |
-| [Python provider failures](code-samples/python/provider_failures.py) | Typed failure classification, bounded retry and sanitized errors |
-| [Python artifact fingerprints](code-samples/python/artifact_fingerprints.py) | Deterministic compatibility keys and artifact integrity |
+| [Java upload contract](code-samples/java/UploadContract.java) | Validate every multipart part before storage or other side effects |
+| [Java job progress](code-samples/java/JobProgress.java) | Enforce progress invariants, completion prerequisites and terminal idempotency |
+| [Python provider failures](code-samples/python/provider_failures.py) | Classify failures, bound retries and preserve causes behind safe outward errors |
+| [Python artifact fingerprints](code-samples/python/artifact_fingerprints.py) | Derive deterministic compatibility keys and verify output integrity |
 
-[Sample provenance, limitations and test command](code-samples/README.md)
+Run the examples with JDK 21+ and Python 3.11+:
+
+```bash
+python3 code-samples/run_checks.py
+```
+
+[Tests, provenance and adaptation scope](code-samples/README.md)
 
 ## Testing and reliability
 
-| Evidence | Verified scope |
+| Verified evidence | Scope |
 |---|---|
-| Public samples | 13 upload cases · 10 job-progress cases · 17 Python tests |
-| Recorded private-project suites | 156 Java security/HTTP · 124 worker · 42 frontend · 12 release-contract · 10 deployment-contract |
-| Real processing | Earlier custom-narrator runs produced a technically checked short MP4 |
+| Historical full regressions | **337 Java tests** and **607 Python 3.12 worker tests**, including lifecycle and recovery extensions |
+| Later focused verification | **156 Java security/HTTP**, **124 worker**, **42 frontend**, **12 release-contract**, **10 deployment-contract** tests |
+| Standalone public samples | **13 upload cases**, **10 progress cases**, **17 Python tests** |
+| Real video processing | Completed custom-voice localization, narration, synchronization and final MP4 generation; audio/video decoding and subtitle visibility checks |
+| Recovery and persistence | Controlled interruption/reuse tests and disposable database/media backup-restore verification |
 
-Counts describe separate runs rather than an aggregate total; a later 58-test worker suite overlaps earlier coverage. Automated checks, real processing evidence and human audio/visual review are documented separately.
-
-[Testing evidence and limitations](docs/TESTING_AND_RELIABILITY.md) · [Security model](docs/SECURITY_OVERVIEW.md)
+These are separately recorded runs with overlapping coverage, not an aggregate test count. Automated checks, real processing and human quality review have distinct scopes. [Detailed evidence and release limitations](docs/TESTING_AND_RELIABILITY.md).
 
 ## Engineering tradeoffs
 
-The main challenges were preserving facts within narration windows, avoiding duplicate inference and recovering partial jobs safely. Java's transactional control plane and Python's ML ecosystem provided clear responsibilities; checkpoints and compatibility checks made expensive work recoverable.
+- **Meaning versus timing:** concise localization needs factual-preservation guidance; measured audio checks avoid treating text estimates as guarantees.
+- **Latency versus repeated work:** provider retries and durable unit checkpoints preserve completed inference across supported recovery paths.
+- **Inference versus application resources:** profiling separated model load, synthesis and provider time, informing the cloud deployment decision rather than assuming web-server capacity covers ML workloads.
 
-Measured inference resource requirements and GPU infrastructure costs informed the decision not to proceed with the original hosted commercial deployment. [Engineering decisions](docs/ENGINEERING_DECISIONS.md) explains the tradeoffs.
+[Engineering decisions](docs/ENGINEERING_DECISIONS.md) · [Security and privacy](docs/SECURITY_OVERVIEW.md)
 
 ## Project status
 
-**Implemented private-source prototype · Pre-release showcase**
+The core application is implemented, with successful real processing runs and automated verification across backend, worker, frontend, security and recovery components.
 
-Earlier real custom-narrator runs completed video processing. Final current-version release-image/server acceptance remains incomplete, including a fresh combined acceptance of all configuration options. Public deployment and production-scale testing have not taken place.
+Commercial cloud deployment was deferred because measured inference requirements and GPU infrastructure costs made the original hosted business model economically impractical. This was an infrastructure economics decision; the implemented core remains functional.
 
-A local-first, self-hosted open-source edition is a potential future direction, **not an implemented feature**. Security reviews describe tested controls and known limitations; the historical dependency-risk acceptance expired on **23 November 2026** and does not represent current clearance. See [testing evidence](docs/TESTING_AND_RELIABILITY.md) and [security status](docs/SECURITY_OVERVIEW.md).
+Public deployment, production-scale validation and final current-version release/server acceptance were not completed. A local-first, self-hosted edition is a possible future direction, **not an implemented feature**. Detailed validation and historical dependency-review limitations remain in the linked technical documentation.
 
 ## My contribution
 
-I led product direction and engineering delivery across architecture, backend/API design, AI/media integration, reliability, security, testing and deployment preparation. I used AI-assisted development while taking responsibility for technical decisions, implementation review and validation.
+I led product and system design, backend architecture and REST APIs, persistence, AI/media integration, asynchronous orchestration, recovery, security and validation. I also evaluated resource requirements and deployment tradeoffs. AI-assisted development supported implementation; I owned the engineering decisions, review and verification.
 
 ## Source and license
 
-Production source remains private. This showcase publishes reviewed documentation, approved UI images and limited adapted samples. Its [MIT license](LICENSE) covers published material, not the private product, model assets or recordings. [Asset notes](assets/README.md).
+The complete product source remains private. This repository publishes reviewed documentation, approved screenshots and selected adapted examples. The [MIT license](LICENSE) covers the material published here; it does not grant rights to the absent private product, model assets or recordings. [Sample attribution](code-samples/README.md#provenance-and-license) · [Asset notes](assets/README.md).

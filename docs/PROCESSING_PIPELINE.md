@@ -1,68 +1,60 @@
 # Processing pipeline
 
-[Back to overview](../README.md)
+[Overview](../README.md)
 
-## From upload to result
+## Implemented path
 
 | Stage | Responsibility |
 |---|---|
-| Upload | Authenticate the owner, enforce exactly one original video and validate actual media content and limits. |
-| Audio extraction | Prepare audio from the accepted source without replacing the original upload. |
+| Upload | Authenticate the owner, enforce one original video and validate actual media/limits. |
+| Extraction | Prepare source audio without replacing the original upload. |
 | Transcription | Obtain timed speech text through WhisperX. |
-| Burmese localization | Preserve source meaning while producing natural Burmese; narrator mode receives a timing target. |
-| Narration planning | Group localized content into narration units with playback budgets. |
-| Narration generation | Use the selected built-in or authorized custom voice consistently for the job. |
-| Synchronization | Measure generated audio, determine whether it fits under the existing timing policy, and align it to the source timeline. |
-| Subtitles | Generate timed Burmese subtitle artifacts and apply supported presentation settings. |
-| Background handling | Separate/preserve background material and mix narration according to the media path. |
-| Visual composition | Apply configured subtitles, watermark and blur. These are presentation tools, not copyright clearance. |
-| Rendering | Produce and technically validate the final MP4. |
-| Publication | Make the result available through owner-authorized preview/download. |
+| Localization | Produce Burmese narration with context, factual-preservation guidance and a timing target. |
+| Planning | Form narration units and their playback budgets. |
+| TTS | Use the selected built-in or authorized custom voice consistently. |
+| Synchronization | Evaluate measured audio and apply the existing bounded timing policy. |
+| Subtitles | Produce timed Burmese text with supported visual settings. |
+| Background and visual composition | Handle background sound, mix narration, and apply watermark/blur settings. |
+| Render and result access | Produce a final MP4 and serve it through owner-authorized preview/download. |
 
 ```mermaid
 flowchart TD
-    Upload["Validated upload"] --> Extract["Extraction and transcription"]
-    Extract --> Localize["Duration-aware Burmese localization"]
-    Localize --> Plan["Narration planning"]
-    Plan --> Speech["Selected-voice TTS"]
-    Speech --> Fit{"Measured audio fits?"}
-    Fit -->|Yes| Sync["Synchronization"]
-    Fit -->|No| Correct["Existing bounded shortening / correction path"]
-    Correct --> Fit
-    Sync --> Compose["Subtitles, background mix and visual settings"]
-    Compose --> Render["Final MP4"]
-    Render --> Result["Authorized result access"]
+    U["Validated upload"] --> E["Extraction and transcription"]
+    E --> L["Context and duration-aware localization"]
+    L --> P["Narration planning"]
+    P --> T["Selected-voice TTS"]
+    T --> F{"Measured audio fits?"}
+    F -->|Yes| S["Synchronization"]
+    F -->|No, within correction budget| C["Shortening and correction"]
+    C --> T
+    F -->|Correction budget exhausted| X["Safe failure with retained work"]
+    S --> M["Subtitles, background mix, watermark and blur"]
+    M --> R["MP4 rendering"]
+    R --> A["Authenticated result access"]
 ```
 
-The diagram abstracts implementation details; it is not a specification of private prompts, correction heuristics or model settings.
+This is a high-level explanation, not a published correction algorithm or prompt specification.
 
-## Meaning and duration
+## Meaning before brevity
 
-Timing-aware localization treats duration as guidance, not an exact prediction of speech length. Conciseness must not silently remove important facts such as currencies, quantities or negation. Lightweight factual advisories flag suspicious omissions; they are not a complete semantic validator.
+Duration is guidance, not a deterministic promise about speech length. Factual-preservation guidance and lightweight advisories aim to prevent conciseness from removing important currencies, units, quantities or negation. They cannot establish complete semantic equivalence.
 
-A conservative duration estimator is advisory. Final decisions use the actual generated WAV. Existing measured-fit logic stops further corrections when audio can already synchronize under the permitted policy. Exact final timing checks still apply.
+Pre-TTS duration estimates remain advisory. The actual WAV determines fit. Once a measured result can synchronize under the existing policy, the correction flow should stop rather than repeat costly inference unnecessarily.
 
-## Voice identity and authorization
+## Voice identity
 
-Built-in profiles and owner-scoped custom profiles resolve through the existing voice abstraction. Custom voices use authorized reference conditioning, not user-triggered model training. Consent is an affirmative user attestation; the system does not claim biometric or legal verification.
-
-Narrator identity/style remain fixed across the job's units. Preview and cache behavior avoid unnecessary repeated synthesis where compatible results exist.
+The selected voice/style stays fixed across narration units. Authorized custom voices use existing reference conditioning rather than a new training workflow. Consent is a user attestation, not biometric or legal verification. The conditioning implementation and private reference material are not published.
 
 ## Reliability and recovery
 
-Provider errors are classified internally rather than inferred from public error text. Supported transient failures receive bounded retry/fallback handling; external errors remain sanitized.
+Transient provider failures are classified separately from authentication, configuration and permanent validation failures. Retry is bounded; public errors are sanitized.
 
-Successful expensive work is persisted before later work starts where required. Recovery checks compatibility before reusing artifacts:
+Completed work is persisted at stage/unit boundaries. Reuse requires matching material inputs and an intact artifact—not just a matching filename. A later failure can preserve transcription, localization, initial TTS, correction text/audio and synchronized units where compatible.
 
-- Completed extraction and transcription can survive later localization failure.
-- Compatible localized text and initial TTS can survive later correction failure.
-- Completed corrections and synchronized units can be reused independently.
-- Missing, corrupted or incompatible artifacts are not treated as successful work.
+The [public fingerprint sample](../code-samples/python/artifact_fingerprints.py) demonstrates the general idea using document conversion. It intentionally omits the production compatibility schema, media-specific inputs and orchestration.
 
-Compatibility fingerprints represent material inputs. A matching filename alone is insufficient. Checkpoints and an execution ledger preserve operation status, timing and reuse evidence without publishing private payloads.
+## Boundaries
 
-## Limits of recovery
+Recovery depends on retained compatible workspace and supported job state. Not every failure is retryable. This is not unlimited retry, automatic host failover or a distributed queue platform.
 
-Retained compatible workspace and storage are required. Public retry eligibility, ownership, state and concurrency guards remain authoritative. Recovery does not mean unlimited retries, automatic failover or distributed-worker portability.
-
-No public runnable pipeline, proprietary prompts, exact compatibility recipe or model artifacts are included in this showcase.
+Background mixing, subtitles and watermark/blur are media presentation features; they do not clear copyright or voice-publication rights. Technical output verification also does not establish human translation or voice-quality acceptance.

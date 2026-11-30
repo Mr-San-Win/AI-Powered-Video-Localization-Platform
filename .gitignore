@@ -11,3 +11,7 @@ verification/
 local-media/
 .DS_Store
 Thumbs.db
+
+# Local sample compiler outputs
+*.class
+/build/
