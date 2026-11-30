@@ -1,4 +1,4 @@
-# Burmese Video Localization Platform
+# AI-Powered Video Localization Platform
 
 **AI-powered video localization, custom voice synthesis, and recoverable media processing.**
 
