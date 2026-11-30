@@ -33,11 +33,17 @@ Decoding, streams and representative subtitle visibility were checked. Separate 
 
 This is not a claim that the latest frozen website passed one fresh full browser-to-render inference run with every setting. Final release-image/server acceptance remained incomplete; commercial hosting was subsequently deferred on infrastructure economics grounds.
 
-## Public assets versus acceptance
+## Public demonstrations and new capture verification
 
-The [screenshots and GIF](../assets/README.md) are approved UI fixtures. Their progress/completed states are examples and the result has a media placeholder. They do not contain or prove a new inference run.
+The [asset gallery](../assets/README.md) now contains an explicitly approved historical generated video and custom-voice speech preview, alongside screenshots and a real frontend interaction recording.
 
-Human listening and visual review remain separate from job completion and decoding. Naturalness, pronunciation, translation fidelity and custom-voice similarity are not established by these counts.
+- Approved video: 6.9 seconds, 480 × 480, 30 fps H.264/AAC. It decodes; a metadata/fast-start remux preserved its AAC payload exactly.
+- Approved speech preview: 6.08 seconds, mono 48 kHz WAV, successfully decoded. The original reference recording remains private.
+- Frontend capture: 16 actual UI screenshots and a roughly 31-second silent interaction recording. API responses are deterministic fixtures; preview/download use the approved real output.
+- Capture assertions verified custom-voice selection, subtitle/render settings, one-file upload structure, playback and download; zero JavaScript page errors. A 390px layout check passed.
+- Captured layout variants show the existing approximate frontend preview, not new server-rendered videos. The historical output does not demonstrate the newly selected capture settings.
+
+These checks ran no AI inference or new backend job and do not replace fresh release acceptance. The published optimized-run clip predates later factual-preservation hardening; it is evidence of real processing, not an assertion of perfect translation. Human listening and visual review remain necessary for pronunciation, fidelity, naturalness and custom-voice similarity.
 
 ## Independently runnable public samples
 

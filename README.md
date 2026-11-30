@@ -1,33 +1,41 @@
 # AI-Powered Video Localization Platform
 
-**AI-powered video localization, custom voice synthesis, and recoverable media processing.**
+**Burmese video narration, authorized custom voices, and recoverable media processing.**
 
-A full-stack application that converts English-narrated videos into Burmese through transcription, language localization, voice synthesis, synchronization, subtitles and final video rendering.
+A full-stack application that converts English-narrated videos into Burmese through transcription, localization, voice synthesis, synchronization, subtitles and final MP4 rendering.
 
-**Java Spring Boot, PostgreSQL and a dedicated Python AI worker** combine transactional backend services with asynchronous inference, secure resource ownership and checkpoint-based recovery. The core pipeline has successfully generated Burmese-narrated videos, including authorized custom voice narration.
+**Java Spring Boot, PostgreSQL and a dedicated Python AI worker** connect transactional application services with asynchronous inference, secure ownership and checkpoint recovery. The core pipeline has completed real video-processing runs, including narration generated with my authorized custom voice.
 
-This showcase contains architecture documentation, selected implementation examples, verification evidence and approved application screenshots. The complete product source remains private.
+**[Watch the real output](#real-video-demonstration) · [Hear my custom voice](#custom-ai-voice-demonstration) · [Editing gallery](#video-editing-and-customization) · [Code samples](code-samples/README.md)**
 
-**[Architecture](docs/ARCHITECTURE.md) · [Pipeline](docs/PROCESSING_PIPELINE.md) · [Code samples](code-samples/README.md) · [Testing](docs/TESTING_AND_RELIABILITY.md)**
+![Actual result interface playing the approved generated video](assets/screenshots/completed-video.png)
 
-## Application preview
+*Actual application UI with labeled demonstration API data; the preview plays an approved output from a completed processing run. Screenshot states and the UI walkthrough are separate from the real generated media below.*
 
-![Application dashboard and narrator selection, rendered with demonstration data](assets/dashboard.png)
+## Real video demonstration
 
-[Home](assets/home.png) · [Project setup and composition settings](assets/configuration.png) · [Custom voices](assets/custom-voice.png) · [Processing progress](assets/progress.png) · [Result interface](assets/result.png) · [Walkthrough](assets/ui-walkthrough.gif)
+[![Play the completed Burmese-narrated video](assets/demos/custom-voice-video-poster.jpg)](assets/demos/custom-voice-video.mp4)
 
-<details>
-<summary>Explore custom voice and result screens</summary>
+**[▶ Watch the generated video — 6.9 seconds](assets/demos/custom-voice-video.mp4)**
 
-![Custom voice form without private recordings or transcripts](assets/custom-voice.png)
+This existing completed output contains authorized custom-voice Burmese narration, synchronized speech, visible Burmese subtitles and the background-audio mix. The published MP4 is **480 × 480, 30 fps, H.264/AAC**. It was prepared for web playback without re-encoding; the audio payload is unchanged.
 
-![Result interface with an explicitly labeled media placeholder](assets/result.png)
+This is real processing output, not a slideshow or placeholder. Publication of the selected video and generated voice was explicitly approved. [Media provenance and viewing notes](assets/README.md).
 
-</details>
+## Custom AI voice demonstration
 
-*Actual frontend screens rendered with approved demonstration data; progress/completion states are UI fixtures and the result uses a media placeholder. The walkthrough is a screenshot slideshow. Real processing evidence is documented separately under [Testing and reliability](#testing-and-reliability).*
+**[Listen to my generated Burmese voice — 6.08 seconds, WAV](assets/demos/custom-voice-preview.wav)** · [Watch it narrate the completed video](assets/demos/custom-voice-video.mp4)
 
-## Implemented capabilities
+The application uses **reference-conditioned synthesis through VoxCPM**. A user supplies an authorized recording, its exact transcript and consent attestation, then saves a private voice that can be previewed and selected for narration. This does not involve training a foundation model from scratch.
+
+<p>
+<a href="assets/screenshots/custom-voice-create.png"><img src="assets/screenshots/custom-voice-create.png" width="280" alt="Custom voice creation with a name, recording, transcript and consent"></a>
+<a href="assets/screenshots/custom-voice-preview.png"><img src="assets/screenshots/custom-voice-preview.png" width="560" alt="Saved custom voice selected with the working preview player"></a>
+</p>
+
+*The forms demonstrate the actual UI with fixture account/profile data. The linked speech is my approved real generated output. Original reference recordings, reusable voice profiles and conditioning artifacts remain private.*
+
+## Implemented feature overview
 
 | Area | Functionality |
 |---|---|
@@ -38,13 +46,34 @@ This showcase contains architecture documentation, selected implementation examp
 | Processing reliability | Asynchronous progress, bounded provider retries, supported same-job recovery and per-unit artifact reuse |
 | Security and privacy | Ownership checks, validated media, request/resource limits and protected worker communication |
 
-## Engineering highlights
+## Video editing and customization
 
-- **Transactional control plane:** job state, ownership and concurrent requests are managed separately from long-running inference.
-- **Recoverable expensive work:** durable checkpoints and compatibility fingerprints preserve valid completed units instead of repeating inference after supported failures.
-- **Bounded failure handling:** transient provider failures are classified for retry; stale attempt updates are fenced and public errors stay sanitized.
-- **Duration-aware narration:** localization receives playback guidance, while actual generated audio determines fit and whether another correction is necessary.
-- **Defensive media boundaries:** complete multipart validation, one-original enforcement and owner-scoped voice references protect shared processing resources.
+Two configurations using the application's **actual approximate layout preview**:
+
+<p>
+<a href="assets/screenshots/composition-warm-lower.png"><img src="assets/screenshots/composition-warm-lower.png" width="300" alt="Noto Sans Myanmar, warm yellow lower-middle subtitles and top-right watermark"></a>
+<a href="assets/screenshots/composition-serif-top.png"><img src="assets/screenshots/composition-serif-top.png" width="300" alt="Noto Serif Myanmar, white top subtitles, dark background box and bottom-right watermark"></a>
+</p>
+
+- **Warm lower layout:** Noto Sans Myanmar, 7% font size, warm yellow, bold, lower-middle position, watermark at 80% opacity and blur strength 2.
+- **Serif top layout:** Noto Serif Myanmar, 6% font size, white text, top position with a dark background box, bottom-right watermark and blur off.
+
+These are frontend layout previews, not newly rendered videos. Background separation and mixing run automatically; this frontend has no separate background-audio adjustment control.
+
+| Workflow | View the actual controls |
+|---|---|
+| Account and project setup | [Authentication](assets/screenshots/authentication.png) · [Dashboard / project configuration](assets/screenshots/project-upload.png) · [One-video upload](assets/screenshots/video-upload.png) |
+| Built-in narration | [Narrator 1](assets/screenshots/narrator-01.png) · [Narrator 2](assets/screenshots/narrator-02.png) · [Narrator 3](assets/screenshots/narrator-03.png) |
+| Delivery styles | [Natural, Suspenseful, Emotional, Dramatic, Documentary](assets/screenshots/narration-styles.png) |
+| Subtitle and composition settings | [Font, size, colors, position, watermark and blur](assets/screenshots/subtitle-and-branding.png) · [Mobile view](assets/screenshots/mobile-customization.png) |
+| Voice workflow | [Creation and consent](assets/screenshots/custom-voice-create.png) · [Saved selection and preview](assets/screenshots/custom-voice-preview.png) |
+| Processing and delivery | [Progress](assets/screenshots/processing-progress.png) · [Video preview](assets/screenshots/completed-video.png) · [Download](assets/screenshots/result-download.png) |
+
+### Recorded frontend walkthrough
+
+[![Watch the recorded application interactions](assets/demos/frontend-walkthrough-poster.jpg)](assets/demos/frontend-walkthrough.mp4)
+
+**[▶ Watch the 31-second frontend walkthrough](assets/demos/frontend-walkthrough.mp4)** — actual interactions from login through voice setup, editing, progress, playback and download. This silent screen recording uses deterministic API fixtures and the approved historical video; it is not a new live inference run. [Full gallery and capture details](assets/README.md).
 
 ## System architecture
 
@@ -63,6 +92,10 @@ flowchart TD
 
 **Java** handles authentication, authorization, persistence, quotas, REST contracts and transactional job orchestration. **Python** handles inference and media processing through its native model/tooling ecosystem. The worker boundary keeps lengthy computation outside ordinary API request lifetimes.
 
+[Architecture and service boundaries](docs/ARCHITECTURE.md)
+
+## Technology stack
+
 | Layer | Technology and responsibility |
 |---|---|
 | Frontend | HTML, CSS, JavaScript — project setup, configuration and progress |
@@ -72,15 +105,21 @@ flowchart TD
 | AI | WhisperX — transcription; Gemini — localization; VoxCPM — speech synthesis |
 | Media and packaging | FFmpeg / ffprobe — processing; Docker / Compose — service packaging |
 
-[Architecture and service boundaries](docs/ARCHITECTURE.md)
-
-## Processing pipeline
+## AI processing pipeline
 
 **Upload → audio extraction → transcription → Burmese localization → narration planning → voice synthesis → synchronization → subtitle/media composition → final MP4**
 
 Stage and unit checkpoints protect completed work. Recovery verifies compatible inputs and artifact integrity before reuse; measured audio remains the final timing authority. [Pipeline and recovery](docs/PROCESSING_PIPELINE.md).
 
-## Selected code samples
+## Backend engineering and reliability
+
+- **Transactional control plane:** job state, ownership and concurrent requests are managed separately from long-running inference.
+- **Recoverable expensive work:** durable checkpoints and compatibility fingerprints preserve valid completed units instead of repeating inference after supported failures.
+- **Bounded failure handling:** transient provider failures are classified for retry; stale attempt updates are fenced and public errors stay sanitized.
+- **Duration-aware narration:** localization receives playback guidance, while actual generated audio determines fit and whether another correction is necessary.
+- **Defensive media boundaries:** complete multipart validation, one-original enforcement and owner-scoped voice references protect shared processing resources.
+
+## Selected source code samples
 
 Four focused **adapted, sanitized examples**, with standalone tests and documented production boundaries:
 
@@ -99,7 +138,7 @@ python3 code-samples/run_checks.py
 
 [Tests, provenance and adaptation scope](code-samples/README.md)
 
-## Testing and reliability
+## Testing and verification evidence
 
 | Verified evidence | Scope |
 |---|---|
@@ -111,7 +150,9 @@ python3 code-samples/run_checks.py
 
 These are separately recorded runs with overlapping coverage, not an aggregate test count. Automated checks, real processing and human quality review have distinct scopes. [Detailed evidence and release limitations](docs/TESTING_AND_RELIABILITY.md).
 
-## Engineering tradeoffs
+The new fixture-backed browser capture verified custom-voice selection, render-settings submission, exactly one file part, playback and download, with **zero frontend JavaScript errors**. It ran no AI inference. The published video and voice preview also pass decoding checks. [Verification scope](docs/TESTING_AND_RELIABILITY.md).
+
+## Engineering challenges and solutions
 
 - **Meaning versus timing:** concise localization needs factual-preservation guidance; measured audio checks avoid treating text estimates as guarantees.
 - **Latency versus repeated work:** provider retries and durable unit checkpoints preserve completed inference across supported recovery paths.
@@ -133,4 +174,4 @@ I led product and system design, backend architecture and REST APIs, persistence
 
 ## Source and license
 
-The complete product source remains private. This repository publishes reviewed documentation, approved screenshots and selected adapted examples. The [MIT license](LICENSE) covers the material published here; it does not grant rights to the absent private product, model assets or recordings. [Sample attribution](code-samples/README.md#provenance-and-license) · [Asset notes](assets/README.md).
+The complete product source remains private. This repository contains documentation, approved visuals and selected adapted samples. The [MIT license](LICENSE) covers the documentation and sample code; the generated speech, video and media appearing in thumbnails/screenshots are **not offered under MIT**. Their publication approval is for this portfolio presentation and does not grant rights to reuse the voice or underlying media. [Sample attribution](code-samples/README.md#provenance-and-license) · [Asset rights](assets/README.md#publication-and-rights).

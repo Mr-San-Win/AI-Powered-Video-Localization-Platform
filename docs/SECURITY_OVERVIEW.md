@@ -29,7 +29,7 @@ Before any future release, the dependency/security decision and operational cont
 
 References and user media are sensitive, owner-scoped artifacts. Consent is attestation, not independent identity/legal verification. Some retention/deletion handling remains manual; fully automated erasure and compliance guarantees are not claimed.
 
-Only previously approved, visibly labeled UI fixtures are included in the showcase. No private recording, model, prompt, environment file, sensitive log or production deployment configuration is included. Selected samples are separately adapted and scoped; see [sample provenance](../code-samples/README.md#provenance-and-license).
+Public material includes approved UI captures plus explicitly reviewed generated speech and completed video. Full-screen UI captures are labeled as fixture-backed; component captures are identified in the asset notes. The owner approved both selected generated outputs and confirmed publication rights. Original reference recordings, reusable profiles, conditioning artifacts, models, prompts, environment files, sensitive logs and deployment configuration remain excluded. Selected samples are separately adapted and scoped; see [sample provenance](../code-samples/README.md#provenance-and-license).
 
 ## Deployment controls are not deployed evidence
 
