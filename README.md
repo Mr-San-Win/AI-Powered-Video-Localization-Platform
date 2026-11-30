@@ -14,17 +14,17 @@ A full-stack application that converts English-narrated videos into Burmese thro
 
 ## Real video demonstration
 
-[![Play the completed Burmese-narrated video](assets/demos/custom-voice-video-poster.jpg)](assets/demos/custom-voice-video.mp4)
+[![Play the completed Burmese-narrated video](assets/demos/custom-voice-video-poster.jpg)](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/custom-voice-video.mp4)
 
-**[▶ Watch the generated video — 6.9 seconds](assets/demos/custom-voice-video.mp4)**
+**[▶ Open/download the generated video — 6.9 seconds](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/custom-voice-video.mp4)**
 
 This existing completed output contains authorized custom-voice Burmese narration, synchronized speech, visible Burmese subtitles and the background-audio mix. The published MP4 is **480 × 480, 30 fps, H.264/AAC**. It was prepared for web playback without re-encoding; the audio payload is unchanged.
 
-This is real processing output, not a slideshow or placeholder. Publication of the selected video and generated voice was explicitly approved. [Media provenance and viewing notes](assets/README.md).
+Media links open the files directly; your browser may download the MP4 for playback. This is real processing output, not a slideshow or placeholder. Publication of the selected video and generated voice was explicitly approved. [Media provenance and viewing notes](assets/README.md).
 
 ## Custom AI voice demonstration
 
-**[Listen to my generated Burmese voice — 6.08 seconds, WAV](assets/demos/custom-voice-preview.wav)** · [Watch it narrate the completed video](assets/demos/custom-voice-video.mp4)
+**[Listen to my generated Burmese voice — 6.08 seconds, WAV](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/custom-voice-preview.wav)** · [Watch it narrate the completed video](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/custom-voice-video.mp4)
 
 The application uses **reference-conditioned synthesis through VoxCPM**. A user supplies an authorized recording, its exact transcript and consent attestation, then saves a private voice that can be previewed and selected for narration. This does not involve training a foundation model from scratch.
 
@@ -71,9 +71,9 @@ These are frontend layout previews, not newly rendered videos. Background separa
 
 ### Recorded frontend walkthrough
 
-[![Watch the recorded application interactions](assets/demos/frontend-walkthrough-poster.jpg)](assets/demos/frontend-walkthrough.mp4)
+[![Watch the recorded application interactions](assets/demos/frontend-walkthrough-poster.jpg)](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/frontend-walkthrough.mp4)
 
-**[▶ Watch the 31-second frontend walkthrough](assets/demos/frontend-walkthrough.mp4)** — actual interactions from login through voice setup, editing, progress, playback and download. This silent screen recording uses deterministic API fixtures and the approved historical video; it is not a new live inference run. [Full gallery and capture details](assets/README.md).
+**[▶ Open/download the 31-second frontend walkthrough](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/frontend-walkthrough.mp4)** — actual interactions from login through voice setup, editing, progress, playback and download. This silent screen recording uses deterministic API fixtures and the approved historical video; it is not a new live inference run. [Full gallery and capture details](assets/README.md).
 
 ## System architecture
 

@@ -6,9 +6,9 @@
 
 | Material | What it demonstrates |
 |---|---|
-| [Generated custom-voice video](demos/custom-voice-video.mp4) | Real output from the completed, recovered custom-narrator processing run: Burmese narration, synchronized speech, subtitles, background mix and final MP4. |
-| [Generated custom-voice preview](demos/custom-voice-preview.wav) | Actual 6.08-second speech generated using the owner's authorized custom voice. This is generated speech, not the reference recording. |
-| [Frontend walkthrough](demos/frontend-walkthrough.mp4) | A 31-second silent screen recording of actual frontend interactions with deterministic API fixtures. The result player uses the approved historical output. No new backend/AI job ran. |
+| [Generated custom-voice video](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/custom-voice-video.mp4) | Real output from the completed, recovered custom-narrator processing run: Burmese narration, synchronized speech, subtitles, background mix and final MP4. |
+| [Generated custom-voice preview](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/custom-voice-preview.wav) | Actual 6.08-second speech generated using the owner's authorized custom voice. This is generated speech, not the reference recording. |
+| [Frontend walkthrough](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/frontend-walkthrough.mp4) | A 31-second silent screen recording of actual frontend interactions with deterministic API fixtures. The result player uses the approved historical output. No new backend/AI job ran. |
 | New screenshots below | Actual current HTML/CSS/JavaScript controls, meaningful selected values and illustrative account/project state. Full-screen captures carry a fixture banner; tightly framed component captures are identified here and in the README. |
 | Earlier screenshots and GIF | Previously approved October captures with fixture data. The older GIF is a slideshow, not an interaction recording. |
 
@@ -16,7 +16,9 @@ The owner reviewed the exact generated preview and completed video locally and a
 
 ## Real generated media
 
-[![Play the approved generated video](demos/custom-voice-video-poster.jpg)](demos/custom-voice-video.mp4)
+Media links target the public files directly, avoiding GitHub's code-file screen. A browser may download an MP4 rather than play it inline; open the saved file in a media player.
+
+[![Play the approved generated video](demos/custom-voice-video-poster.jpg)](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/custom-voice-video.mp4)
 
 - **Video:** 6.9 seconds; 480 × 480; 30 fps; H.264 video and stereo 48 kHz AAC audio. Approximately 1.2 MB.
 - **Speech preview:** 6.08 seconds; mono 48 kHz PCM WAV. Approximately 584 KB.
@@ -74,7 +76,7 @@ The displayed job state is a fixture. The media itself is real historical output
 
 ## Recorded interaction walkthrough
 
-[![Play the frontend interaction recording](demos/frontend-walkthrough-poster.jpg)](demos/frontend-walkthrough.mp4)
+[![Play the frontend interaction recording](demos/frontend-walkthrough-poster.jpg)](https://raw.githubusercontent.com/Mr-San-Win/AI-Powered-Video-Localization-Platform/main/assets/demos/frontend-walkthrough.mp4)
 
 Recorded sequence: login → dashboard/upload selection → built-in voices/styles → custom voice form/consent → saved selection and preview → subtitle/watermark/blur settings → mobile layout → processing state → real saved-video playback → download.
 
